@@ -1,0 +1,138 @@
+ package newww;
+ import java.util.*;
+ class Grade {
+ private double score;
+ public Grade(double score) {
+     this.score = score;
+ }
+ public double getScore() {
+     return score;
+ }
+ public String getLetterGrade() {
+     if (score >= 90) return "A";
+     else if (score >= 80) return "B";
+     else if (score >= 70) return "C";
+     else if (score >= 60) return "D";
+     else return "F";
+ }
+ }
+ class Course {
+ private String code;
+ private String title;
+ private String instructor;
+ private List<Student> students;
+ public Course(String code, String title, String instructor) {
+     this.code = code;
+     this.title = title;
+     this.instructor = instructor;
+     this.students = new ArrayList<>();
+ }
+ public String getCode() { return code; }
+ public String getTitle() { return title; }
+ public String getInstructor() { return instructor; }
+ public void addStudent(Student student) {
+     if (!students.contains(student)) {
+         students.add(student);
+     }
+ }
+ public List<Student> getStudents() {
+     return students;
+ }
+ @Override
+ public String toString() {
+     return code + " - " + title + " (" + instructor + ")";
+ }
+ }
+ class Student {
+ private String id;
+ private String name;
+ private String email;
+ private List<Course> enrolledCourses;
+ private Map<Course, Grade> grades;
+ public Student(String id, String name, String email) {
+     this.id = id;
+     this.name = name;
+     this.email = email;
+     this.enrolledCourses = new ArrayList<>();
+     this.grades = new HashMap<>();
+ }
+ public void enroll(Course course) {
+     if (!enrolledCourses.contains(course)) {
+         enrolledCourses.add(course);
+         course.addStudent(this);
+     }
+ }
+ public void addGrade(Course course, Grade grade) {
+     grades.put(course, grade);
+ }
+ public double getAverage() {
+     if (grades.isEmpty()) return 0.0;
+     double total = 0;
+     for (Grade g : grades.values()) {
+         total += g.getScore();
+     }
+     return total / grades.size();
+ }
+ public String getName() {
+     return name;
+ }
+ public Map<Course, Grade> getGrades() {
+     return grades;
+ }
+ @Override
+ public String toString() {
+     return id + " - " + name;
+ }
+ }
+ class LMS {
+ private List<Student> students;
+ private List<Course> courses;
+ public LMS() {
+     students = new ArrayList<>();
+     courses = new ArrayList<>();
+ }
+ public void addStudent(Student student) {
+     students.add(student);
+ }
+ public void addCourse(Course course) {
+     courses.add(course);
+ }
+ public void assignGrade(Student student, Course course, double score) {
+     Grade grade = new Grade(score);
+     student.addGrade(course, grade);
+ }
+ public void showReport() {
+     System.out.println("\n===== STUDENT REPORT =====");
+     for (Student student : students) {
+         System.out.println("\nStudent: " + student.getName());
+         Map<Course, Grade> grades = student.getGrades();
+         for (Course course : grades.keySet()) {
+             Grade grade = grades.get(course);
+             System.out.println("  Course: " + course.getTitle() +
+                     " | Score: " + grade.getScore() +
+                     " | Grade: " + grade.getLetterGrade());
+         }
+         System.out.printf("  Average: %.2f\n", student.getAverage());
+     }
+ }
+ }
+ public class LearningManagementSystem {
+ public static void main(String[] args) {
+     LMS lms = new LMS();
+     Course c1 = new Course("C101", "Java Programming", "Dr. Sharma");
+     Course c2 = new Course("C102", "Data Structures", "Prof. Gupta");  
+     lms.addCourse(c1);
+     lms.addCourse(c2);
+     Student s1 = new Student("S001", "Alice", "alice@gmail.com");
+     Student s2 = new Student("S002", "Bob", "bob@gmail.com");
+     lms.addStudent(s1);
+     lms.addStudent(s2);
+     s1.enroll(c1);
+     s1.enroll(c2);
+     s2.enroll(c1);
+     lms.assignGrade(s1, c1, 95);
+     lms.assignGrade(s1, c2, 88);
+     lms.assignGrade(s2, c1, 72);
+     lms.showReport();
+ }
+ }
